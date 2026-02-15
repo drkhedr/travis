@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ package.title }} - Travis{% endblock %}
+
+{% block extra_css %}
+<style>
+    .star-rating {
+        display: inline-flex;
+        flex-direction: row-reverse;
+        gap: 0.25rem;
+    }
+
+    .star-rating input {
+        display: none;
+    }
+
+    .star-rating label {
+        font-size: 1.75rem;
+        color: #cbd5e1;
+        cursor: pointer;
+        transition: color 0.15s ease-in-out;
+    }
+
+    .star-rating input:checked ~ label,
+    .star-rating label:hover,
+    .star-rating label:hover ~ label {
+        color: #f59e0b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-12 px-4 md:px-8 bg-white">
+    <div class="max-w-7xl mx-auto">
+        <!-- Back Button -->
+        <a href="{% url 'package_list' %}" class="btn btn-ghost mb-6">
+            ← Back to All Packages
+        </a>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Images Section -->
+            <div class="lg:col-span-2">
+                <!-- Featured Image -->
+                {% if featured_image %}
+                    <figure class="mb-6 rounded-lg overflow-hidden bg-gray-200">
+                        <img id="main-image" 
+                             src="{{ featured_image.image.url }}" 
+                             alt="{{ featured_image.alt_text }}"
+                             class="w-full h-96 object-cover cursor-pointer transition-transform hover:scale-105"/>
+                    </figure>
+                {% endif %}
+
+                <!-- Image Gallery -->
+                {% if all_images|length > 1 %}
+                    <div class="grid grid-cols-4 gap-4 mb-8">
+                        {% for image in all_images %}
+                            <figure class="rounded-lg overflow-hidden cursor-pointer hover:opacity-75 transition-opacity bg-gray-200 border-2 {% if image.is_featured %}border-success{% else %}border-transparent{% endif %}"
+                                    onclick="changeMainImage('{{ image.image.url }}', '{{ image.alt_text }}', this)">
+                                <img src="{{ image.image.url }}" 
+                                     alt="{{ image.alt_text }}"
+                                     class="w-full h-24 object-cover"/>
+                            </figure>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Description -->
+                <div class="bg-gray-50 p-8 rounded-lg mb-8">
+                    <h2 class="text-2xl font-bold mb-4 text-gray-800">About This Package</h2>
+                    <p class="text-gray-700 text-lg leading-relaxed">{{ package.description }}</p>
+                </div>
+
+                <!-- Highlights -->
+                {% if package.highlights %}
+                    <div class="bg-gray-50 p-8 rounded-lg">
+                        <h2 class="text-2xl font-bold mb-4 text-gray-800">Highlights</h2>
+                        <ul class="space-y-3">
+                            {% for highlight in package.highlights|linebreaks|slice:"<li>" %}
+                                <li class="flex items-start">
+                                    <span class="text-success text-2xl mr-3">✓</span>
+                                    <span class="text-gray-700">{{ highlight|striptags }}</span>
+                                </li>
+                            {% empty %}
+                                {% for line in package.highlights|slice:"&#10;" %}
+                                    {% if line %}
+                                        <li class="flex items-start">
+                                            <span class="text-success text-2xl mr-3">✓</span>
+                                            <span class="text-gray-700">{{ line }}</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <!-- Reviews -->
+                <div class="bg-gray-50 p-8 rounded-lg mt-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Reviews</h2>
+                        <span class="text-sm text-gray-500">{{ reviews|length }} total</span>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        <form method="post" class="mb-6 space-y-4">
+                            {% csrf_token %}
+                            <div>
+                                <label class="label">
+                                    <span class="label-text">Score</span>
+                                </label>
+                                <div class="star-rating">
+                                    {% for value in "54321" %}
+                                        <input
+                                            type="radio"
+                                            id="score-{{ value }}"
+                                            name="score"
+                                            value="{{ value }}"
+                                            {% if review_form.score.value|stringformat:"s" == value %}checked{% endif %}
+                                        />
+                                        <label for="score-{{ value }}" aria-label="{{ value }} stars">★</label>
+                                    {% endfor %}
+                                </div>
+                                {% if review_form.score.errors %}
+                                    <p class="text-error text-sm mt-1">{{ review_form.score.errors }}</p>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <label class="label">
+                                    <span class="label-text">Comment (optional)</span>
+                                </label>
+                                {{ review_form.comment }}
+                                {% if review_form.comment.errors %}
+                                    <p class="text-error text-sm mt-1">{{ review_form.comment.errors }}</p>
+                                {% endif %}
+                            </div>
+                            <button type="submit" class="btn btn-success">Submit Review</button>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-info mb-6">
+                            <span>
+                                <a href="{% url 'login' %}?next={{ request.path }}" class="link link-success">Log in</a>
+                                to leave a review.
+                            </span>
+                        </div>
+                    {% endif %}
+
+                    {% if reviews %}
+                        <div class="space-y-4">
+                            {% for review in reviews %}
+                                <div class="bg-white rounded-lg p-4 border">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="font-semibold text-gray-800">
+                                            {{ review.user.get_full_name|default:review.user.username }}
+                                        </div>
+                                        <div class="text-sm text-gray-500">{{ review.created_at|date:"M d, Y" }}</div>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-success font-semibold mb-2">
+                                        <span>Score:</span>
+                                        <span class="text-amber-500">
+                                            {% for _ in "12345"|make_list %}
+                                                {% if forloop.counter <= review.score %}★{% else %}☆{% endif %}
+                                            {% endfor %}
+                                        </span>
+                                    </div>
+                                    {% if review.comment %}
+                                        <p class="text-gray-700">{{ review.comment }}</p>
+                                    {% else %}
+                                        <p class="text-gray-400 text-sm">No comment provided.</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500">No reviews yet. Be the first to share your experience.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div>
+                <!-- Package Info Card -->
+                <div class="card bg-base-100 shadow-xl mb-8 sticky top-20">
+                    <div class="card-body">
+                        <!-- Title & Meta -->
+                        <h1 class="card-title text-3xl text-success mb-4">{{ package.title }}</h1>
+                        
+                        <div class="space-y-2 mb-6">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">📍</span>
+                                <div>
+                                    <p class="text-sm text-gray-500">Destinations</p>
+                                    <p class="font-semibold">{{ package.destinations.all|join:", " }}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">📅</span>
+                                <div>
+                                    <p class="text-sm text-gray-500">Duration</p>
+                                    <p class="font-semibold">{{ package.duration }} Days</p>
+                                </div>
+                            </div>
+                            {% if package.start_date %}
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">🟢</span>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Start Date</p>
+                                        <p class="font-semibold">{{ package.start_date|date:"M d, Y" }}</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {% if package.end_date %}
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">🔴</span>
+                                    <div>
+                                        <p class="text-sm text-gray-500">End Date</p>
+                                        <p class="font-semibold">{{ package.end_date|date:"M d, Y" }}</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            {% if package.last_application %}
+                                <div class="flex items-center gap-2">
+                                    <span class="text-2xl">⏳</span>
+                                    <div>
+                                        <p class="text-sm text-gray-500">Last Application</p>
+                                        <p class="font-semibold">{{ package.last_application|date:"M d, Y" }}</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <!-- Price Options -->
+                        {% if price_options %}
+                            <h3 class="font-bold text-lg mb-4">Price Options by Hotel</h3>
+                            
+                            <div class="space-y-4">
+                                {% for option in price_options %}
+                                    <div class="border rounded-lg p-4 hover:border-success transition-colors">
+                                        <!-- Hotel Rating -->
+                                        <div class="font-semibold text-success mb-2">
+                                            ⭐ {{ option.get_hotel_rating_display }}
+                                        </div>
+
+                                        <!-- Price -->
+                                        <div class="mb-2">
+                                            {% if option.discount_price %}
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-sm line-through text-gray-400">L.E.{{ option.price }}</span>
+                                                    <span class="badge badge-error text-xs">
+                                                        -{{ option.get_discount_percentage }}%
+                                                    </span>
+                                                </div>
+                                                <p class="text-2xl font-bold text-success">L.E.{{ option.discount_price }}</p>
+                                            {% else %}
+                                                <p class="text-2xl font-bold text-success">L.E.{{ option.price }}</p>
+                                            {% endif %}
+                                            <p class="text-xs text-gray-500">per person</p>
+                                        </div>
+
+                                        <!-- Inclusions -->
+                                        {% if option.inclusions %}
+                                            <div class="mt-3 pt-3 border-t border-gray-200">
+                                                <p class="text-xs font-semibold text-gray-600 mb-2">Includes:</p>
+                                                <ul class="text-xs text-gray-600 space-y-1">
+                                                    {% for inclusion in option.inclusions %}
+                                                        {% if inclusion %}
+                                                            <li>• {{ inclusion }}</li>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Book Button -->
+                            <a href="{% url 'package_booking' package.id %}" class="btn btn-success w-full mt-6">Book Now</a>
+                        {% endif %}
+
+                        <!-- Share Section -->
+                        <div class="mt-6 pt-6 border-t">
+                            <p class="text-sm font-semibold mb-3">Share this package:</p>
+                            <div class="flex gap-2">
+                                <a href="#" class="btn btn-sm btn-outline btn-circle">f</a>
+                                <a href="#" class="btn btn-sm btn-outline btn-circle">𝕏</a>
+                                <a href="#" class="btn btn-sm btn-outline btn-circle">in</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Related Packages Section -->
+<section class="py-16 px-4 md:px-8 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
+        <h2 class="text-4xl font-bold mb-8 text-gray-800">Other Destinations</h2>
+        <p class="text-gray-600 mb-12">Explore more amazing packages and find your perfect getaway.</p>
+        <a href="{% url 'package_list' %}" class="btn btn-success">View All Packages</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function changeMainImage(imageSrc, altText, element) {
+        // Update main image
+        const mainImage = document.getElementById('main-image');
+        mainImage.src = imageSrc;
+        mainImage.alt = altText;
+        
+        // Update border styling on thumbnails
+        document.querySelectorAll('.grid figure').forEach(fig => {
+            fig.classList.remove('border-success');
+            fig.classList.add('border-transparent');
+        });
+        element.classList.remove('border-transparent');
+        element.classList.add('border-success');
+    }
+</script>
+{% endblock %}

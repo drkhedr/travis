@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Settings - Travis{% endblock %}
+
+{% block content %}
+<section class="min-h-[70vh] py-16 px-4 md:px-8 bg-white">
+    <div class="max-w-4xl mx-auto">
+        <div class="mb-10">
+            <h1 class="text-4xl font-bold text-success">Account Settings</h1>
+            <p class="text-gray-600">Update your profile details and contact information.</p>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="label">
+                                <span class="label-text">Username</span>
+                            </label>
+                            {{ user_form.username }}
+                            {% if user_form.username.errors %}
+                                <p class="text-error text-sm mt-1">{{ user_form.username.errors }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <label class="label">
+                                <span class="label-text">Email</span>
+                            </label>
+                            {{ user_form.email }}
+                            {% if user_form.email.errors %}
+                                <p class="text-error text-sm mt-1">{{ user_form.email.errors }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="label">
+                                <span class="label-text">First Name</span>
+                            </label>
+                            {{ user_form.first_name }}
+                            {% if user_form.first_name.errors %}
+                                <p class="text-error text-sm mt-1">{{ user_form.first_name.errors }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <label class="label">
+                                <span class="label-text">Last Name</span>
+                            </label>
+                            {{ user_form.last_name }}
+                            {% if user_form.last_name.errors %}
+                                <p class="text-error text-sm mt-1">{{ user_form.last_name.errors }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Phone Number</span>
+                        </label>
+                        {{ profile_form.phone_number }}
+                        {% if profile_form.phone_number.errors %}
+                            <p class="text-error text-sm mt-1">{{ profile_form.phone_number.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Address</span>
+                        </label>
+                        {{ profile_form.address }}
+                        {% if profile_form.address.errors %}
+                            <p class="text-error text-sm mt-1">{{ profile_form.address.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button type="submit" class="btn btn-success">Save Changes</button>
+                        <a href="{% url 'password_change' %}" class="btn btn-outline">Change Password</a>
+                        <a href="/" class="btn btn-ghost">Back to Home</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

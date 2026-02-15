@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Travis - Unforgettable Travel Experiences{% endblock %}
+
+{% block content %}
+
+    <!-- Hero Section -->
+    <section class="hero min-h-[90vh] bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500" style="background-image: url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&h=800&fit=crop'); background-size: cover; background-position: center; background-blend-mode: overlay;">
+        <div class="hero-overlay bg-opacity-60"></div>
+        <div class="hero-content text-center text-neutral-content">
+            <div class="max-w-2xl">
+                <h1 class="mb-5 text-5xl md:text-7xl font-bold text-white">
+                    Discover Your Next Adventure
+                </h1>
+                <p class="mb-5 text-lg md:text-xl text-gray-100">
+                    Experience unforgettable journeys to the world's most breathtaking destinations with Travis.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="{% url 'package_list' %}" class="btn btn-success btn-lg">
+                        <span class="text-lg">Explore Tours</span>
+                    </a>
+                    <a href="#contact" class="btn btn-outline btn-lg text-white border-white hover:bg-white hover:text-success">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Tours Section -->
+    <section id="tours" class="py-20 px-4 md:px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 text-gray-800">Featured Tours</h2>
+                <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+                    Handpicked experiences designed to create memories that last a lifetime.
+                </p>
+            </div>
+
+            {% if packages %}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    {% for package in packages %}
+                        <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+                            {% if package.get_featured_image %}
+                                <figure>
+                                    <img src="{{ package.get_featured_image.image.url }}" alt="{{ package.get_featured_image.alt_text }}" class="w-full h-64 object-cover"/>
+                                </figure>
+                            {% else %}
+                                <figure class="bg-gray-300 h-64 flex items-center justify-center">
+                                    <span class="text-gray-500">No Image</span>
+                                </figure>
+                            {% endif %}
+
+                            <div class="card-body">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="card-title text-success">{{ package.title }}</h3>
+                                    {% if package.ends_soon %}
+                                        <span class="badge badge-warning">Ends Soon</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-gray-600 line-clamp-2">{{ package.description }}</p>
+                                <div class="flex justify-between items-center mt-4">
+                                    <span class="badge badge-success">{{ package.duration }} Days</span>
+                                    {% if package.get_starting_price %}
+                                        <span class="text-2xl font-bold text-success">L.E.{{ package.get_starting_price }}</span>
+                                    {% else %}
+                                        <span class="text-sm text-gray-500">Price on request</span>
+                                    {% endif %}
+                                </div>
+                                <div class="card-actions justify-end mt-4">
+                                    <a href="{% url 'package_detail' package.id %}" class="btn btn-success">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-16">
+                    <div class="text-6xl mb-4">✈️</div>
+                    <h3 class="text-2xl font-bold mb-2 text-gray-600">No Packages Available</h3>
+                    <p class="text-gray-500">Check back soon for exciting travel packages.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Destinations Section -->
+    <section id="destinations" class="py-20 px-4 md:px-8 bg-gray-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 text-gray-800">Top Destinations</h2>
+                <p class="text-gray-600 text-lg">Where will your adventure take you?</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% if destinations %}
+                    {% for destination in destinations %}
+                        <a href="{% url 'destination_packages' destination.id %}" class="card image-full shadow-xl hover:shadow-2xl transition-shadow cursor-pointer group">
+                            {% if destination.image %}
+                                <figure><img src="{{ destination.image.url }}" alt="{{ destination.alt_text }}" class="group-hover:scale-105 transition-transform duration-300"/></figure>
+                            {% else %}
+                                <figure class="bg-gray-400 flex items-center justify-center">
+                                    <span class="text-white text-lg">No Image</span>
+                                </figure>
+                            {% endif %}
+                            <div class="card-body justify-end">
+                                <h2 class="card-title text-white">{{ destination.name }}</h2>
+                                <div class="card-actions">
+                                    <button class="btn btn-sm btn-success">Explore</button>
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-span-full text-center py-12">
+                        <p class="text-gray-500 text-lg">No destinations available at the moment.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section id="about" class="py-20 px-4 md:px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 text-gray-800">Why Choose Travis?</h2>
+                <p class="text-gray-600 text-lg">Experience travel the way it should be</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="stat bg-base-100 shadow-md rounded-lg">
+                    <div class="stat-figure text-success text-4xl">🏆</div>
+                    <div class="stat-title font-semibold">Expert Guides</div>
+                    <div class="stat-desc">Experienced professionals passionate about travel</div>
+                </div>
+
+                <div class="stat bg-base-100 shadow-md rounded-lg">
+                    <div class="stat-figure text-success text-4xl">🌍</div>
+                    <div class="stat-title font-semibold">50+ Destinations</div>
+                    <div class="stat-desc">Explore the most amazing places worldwide</div>
+                </div>
+
+                <div class="stat bg-base-100 shadow-md rounded-lg">
+                    <div class="stat-figure text-warning text-4xl">💰</div>
+                    <div class="stat-title font-semibold">Best Prices</div>
+                    <div class="stat-desc">Competitive rates with premium quality</div>
+                </div>
+
+                <div class="stat bg-base-100 shadow-md rounded-lg">
+                    <div class="stat-figure text-error text-4xl">❤️</div>
+                    <div class="stat-title font-semibold">100% Satisfaction</div>
+                    <div class="stat-desc">Guaranteed memorable experiences</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Section -->
+    <section class="py-20 px-4 md:px-8 bg-gradient-to-l from-success to-success">
+        <div class="max-w-2xl mx-auto text-center text-white">
+            <h2 class="text-4xl font-bold mb-4">Stay Updated</h2>
+            <p class="mb-8 text-lg">Subscribe to our newsletter for exclusive deals and travel inspiration.</p>
+            <div class="join w-full">
+                <input type="email" placeholder="Enter your email" class="input input-bordered join-item flex-1" required/>
+                <button class="btn btn-success join-item">Subscribe</button>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

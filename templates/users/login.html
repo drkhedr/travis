@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - Travis{% endblock %}
+
+{% block content %}
+<section class="min-h-[70vh] py-16 px-4 md:px-8 bg-white">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div class="hidden lg:block">
+            <div class="p-10 rounded-3xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 text-white shadow-xl">
+                <h1 class="text-4xl font-bold mb-4">Welcome Back</h1>
+                <p class="text-lg text-white/90">Sign in to manage bookings and get personalized travel recommendations.</p>
+                <div class="mt-8 grid grid-cols-2 gap-4 text-sm">
+                    <div class="p-4 rounded-xl bg-white/10">Faster checkout</div>
+                    <div class="p-4 rounded-xl bg-white/10">Saved favorites</div>
+                    <div class="p-4 rounded-xl bg-white/10">Exclusive deals</div>
+                    <div class="p-4 rounded-xl bg-white/10">Trip history</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h2 class="text-3xl font-bold text-success mb-2">Sign In</h2>
+                <p class="text-gray-600 mb-6">Access your Travis account</p>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-error mb-4">
+                        <span>{{ form.non_field_errors }}</span>
+                    </div>
+                {% endif %}
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}"/>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Username</span>
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <p class="text-error text-sm mt-1">{{ form.username.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Password</span>
+                        </label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <p class="text-error text-sm mt-1">{{ form.password.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-full">Sign In</button>
+                </form>
+
+                <p class="text-sm text-gray-600 mt-6">
+                    New here?
+                    <a href="{% url 'signup' %}?next={{ next }}" class="link link-success">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

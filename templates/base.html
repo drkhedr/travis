@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Travis - Unforgettable Travel Experiences{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.0/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <style>
+        body {
+            font-family: "Cairo", sans-serif;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50" dir="ltr">
+    <!-- Navigation -->
+    <nav class="navbar bg-base-100 shadow-md sticky top-0 z-50">
+        <div class="flex-1">
+            <a href="/" class="btn btn-ghost text-xl font-bold text-success">✈️ Travis</a>
+        </div>
+        <div class="flex-none gap-2 hidden md:flex">
+            <a href="/" class="btn btn-ghost btn-sm">Home</a>
+            <a href="#tours" class="btn btn-ghost btn-sm">Tours</a>
+            <a href="#destinations" class="btn btn-ghost btn-sm">Destinations</a>
+            <a href="#about" class="btn btn-ghost btn-sm">About</a>
+            <a href="#contact" class="btn btn-ghost btn-sm">Contact</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_bookings' %}" class="btn btn-ghost btn-sm">My Bookings</a>
+                <a href="{% url 'account_settings' %}" class="btn btn-ghost btn-sm">Account</a>
+                <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm">Log Out</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Log In</a>
+                <a href="{% url 'signup' %}" class="btn btn-success btn-sm">Sign Up</a>
+            {% endif %}
+        </div>
+        <div class="dropdown dropdown-end md:hidden">
+            <button class="btn btn-ghost btn-circle">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-5 h-5 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            <ul class="dropdown-content z-[1] menu p-2 shadow bg-base-100 rounded-box w-52">
+                <li><a href="/">Home</a></li>
+                <li><a href="#tours">Tours</a></li>
+                <li><a href="#destinations">Destinations</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'my_bookings' %}">My Bookings</a></li>
+                    <li><a href="{% url 'account_settings' %}">Account</a></li>
+                    <li><a href="{% url 'logout' %}">Log Out</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Log In</a></li>
+                    <li><a href="{% url 'signup' %}">Sign Up</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    {% if messages %}
+        <div class="max-w-7xl mx-auto px-4 md:px-8 pt-6">
+            <div class="space-y-3">
+                {% for message in messages %}
+                    <div class="alert alert-success">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+
+    <!-- Contact Section (Footer with contact info) -->
+    <section id="contact" class="py-20 px-4 md:px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 text-gray-800">Get In Touch</h2>
+                <p class="text-gray-600 text-lg">We're here to help plan your perfect getaway</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div class="card bg-base-100 shadow-md">
+                    <div class="card-body text-center">
+                        <div class="text-4xl mb-4">📞</div>
+                        <h3 class="card-title justify-center">Call Us</h3>
+                        <p>+1 (800) 123-4567</p>
+                        <p class="text-sm text-gray-500">Available 24/7</p>
+                    </div>
+                </div>
+
+                <div class="card bg-base-100 shadow-md">
+                    <div class="card-body text-center">
+                        <div class="text-4xl mb-4">📧</div>
+                        <h3 class="card-title justify-center">Email Us</h3>
+                        <p>info@travis.travel</p>
+                        <p class="text-sm text-gray-500">We'll respond within 24 hours</p>
+                    </div>
+                </div>
+
+                <div class="card bg-base-100 shadow-md">
+                    <div class="card-body text-center">
+                        <div class="text-4xl mb-4">📍</div>
+                        <h3 class="card-title justify-center">Visit Us</h3>
+                        <p>123 Travel Street</p>
+                        <p class="text-sm text-gray-500">NYC, USA</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="max-w-2xl mx-auto">
+                <form class="space-y-4" method="post" action="{% url 'contact_submit' %}">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" placeholder="Your Name" class="input input-bordered w-full" required/>
+                        <input type="email" placeholder="Your Email" class="input input-bordered w-full" required/>
+                    </div>
+                    <textarea class="textarea textarea-bordered w-full h-32" placeholder="Tell us about your dream trip"></textarea>
+                    <button type="submit" class="btn btn-success w-full btn-lg">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer footer-center p-10 bg-base-200 text-base-content">
+        <div class="grid grid-flow-col gap-4">
+            <a href="/" class="link link-hover">Home</a>
+            <a href="#" class="link link-hover">About</a>
+            <a href="#" class="link link-hover">Tours</a>
+            <a href="#" class="link link-hover">Blog</a>
+            <a href="#" class="link link-hover">Contact</a>
+        </div>
+        <div>
+            <div class="grid grid-flow-col gap-4">
+                <a href="#" class="btn btn-circle btn-outline btn-sm">f</a>
+                <a href="#" class="btn btn-circle btn-outline btn-sm">𝕏</a>
+                <a href="#" class="btn btn-circle btn-outline btn-sm">in</a>
+            </div>
+        </div>
+        <div>
+            <p>Copyright © 2026 Travis Travel - All rights reserved</p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

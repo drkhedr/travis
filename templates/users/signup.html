@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up - Travis{% endblock %}
+
+{% block content %}
+<section class="min-h-[70vh] py-16 px-4 md:px-8 bg-white">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div class="hidden lg:block">
+            <div class="p-10 rounded-3xl bg-gradient-to-br from-green-500 via-teal-500 to-blue-500 text-white shadow-xl">
+                <h1 class="text-4xl font-bold mb-4">Join Travis</h1>
+                <p class="text-lg text-white/90">Create an account to unlock curated trips and easy booking.</p>
+                <div class="mt-8 grid grid-cols-2 gap-4 text-sm">
+                    <div class="p-4 rounded-xl bg-white/10">Member pricing</div>
+                    <div class="p-4 rounded-xl bg-white/10">Early access</div>
+                    <div class="p-4 rounded-xl bg-white/10">Wishlists</div>
+                    <div class="p-4 rounded-xl bg-white/10">Travel alerts</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h2 class="text-3xl font-bold text-success mb-2">Create Account</h2>
+                <p class="text-gray-600 mb-6">Start planning your next adventure</p>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-error mb-4">
+                        <span>{{ form.non_field_errors }}</span>
+                    </div>
+                {% endif %}
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ next }}"/>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Username</span>
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <p class="text-error text-sm mt-1">{{ form.username.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Email</span>
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <p class="text-error text-sm mt-1">{{ form.email.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="label">
+                                <span class="label-text">First Name</span>
+                            </label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <p class="text-error text-sm mt-1">{{ form.first_name.errors }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <label class="label">
+                                <span class="label-text">Last Name</span>
+                            </label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <p class="text-error text-sm mt-1">{{ form.last_name.errors }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Phone Number</span>
+                        </label>
+                        {{ form.phone_number }}
+                        {% if form.phone_number.errors %}
+                            <p class="text-error text-sm mt-1">{{ form.phone_number.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Address</span>
+                        </label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                            <p class="text-error text-sm mt-1">{{ form.address.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Password</span>
+                        </label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}
+                            <p class="text-error text-sm mt-1">{{ form.password1.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Confirm Password</span>
+                        </label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                            <p class="text-error text-sm mt-1">{{ form.password2.errors }}</p>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-full">Create Account</button>
+                </form>
+
+                <p class="text-sm text-gray-600 mt-6">
+                    Already have an account?
+                    <a href="{% url 'login' %}?next={{ next }}" class="link link-success">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

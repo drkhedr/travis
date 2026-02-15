@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Travel Packages - Travis{% endblock %}
+
+{% block content %}
+<!-- Packages Section -->
+<section class="py-20 px-4 md:px-8 bg-white">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16">
+            <h1 class="text-5xl font-bold mb-4 text-gray-800">All Travel Packages</h1>
+            <p class="text-gray-600 text-lg">Explore our complete collection of unforgettable travel experiences</p>
+        </div>
+
+        {% if packages %}
+            <!-- Packages Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                {% for package in packages %}
+                    <div class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow">
+                        <!-- Package Image -->
+                        {% if package.get_featured_image %}
+                            <figure>
+                                <img src="{{ package.get_featured_image.image.url }}" 
+                                     alt="{{ package.get_featured_image.alt_text }}" 
+                                     class="w-full h-64 object-cover"/>
+                            </figure>
+                        {% else %}
+                            <figure class="bg-gray-300 h-64 flex items-center justify-center">
+                                <span class="text-gray-500">No Image</span>
+                            </figure>
+                        {% endif %}
+
+                        <div class="card-body">
+                            <!-- Title -->
+                            <h2 class="card-title text-success">{{ package.title }}</h2>
+                            
+                            <!-- Destination & Duration -->
+                            <div class="flex gap-3 mb-2">
+                                <span class="badge badge-success">📍 {{ package.destinations.all|join:", " }}</span>
+                                <span class="badge badge-secondary">📅 {{ package.duration }} Days</span>
+                            </div>
+
+                            <!-- Description -->
+                            <p class="text-gray-600 line-clamp-2">{{ package.description }}</p>
+
+                            <!-- Price -->
+                            <div class="mt-4">
+                                {% if package.get_starting_price %}
+                                    <span class="text-2xl font-bold text-success">
+                                        L.E.{{ package.get_starting_price }}
+                                    </span>
+                                    <span class="text-sm text-gray-500">/per person</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="card-actions justify-end mt-6">
+                                <a href="{% url 'package_detail' package.id %}" class="btn btn-success">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <div class="flex justify-center items-center gap-4 mt-12">
+                    <nav aria-label="Page navigation" class="join">
+                        {% if page_obj.has_previous %}
+                            <a href="?page=1" class="join-item btn">«</a>
+                            <a href="?page={{ page_obj.previous_page_number }}" class="join-item btn">‹</a>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <button class="join-item btn btn-active">{{ num }}</button>
+                            {% else %}
+                                <a href="?page={{ num }}" class="join-item btn">{{ num }}</a>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <a href="?page={{ page_obj.next_page_number }}" class="join-item btn">›</a>
+                            <a href="?page={{ page_obj.paginator.num_pages }}" class="join-item btn">»</a>
+                        {% endif %}
+                    </nav>
+                </div>
+            {% endif %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center py-16">
+                <div class="text-6xl mb-4">✈️</div>
+                <h3 class="text-2xl font-bold mb-2 text-gray-600">No Packages Available</h3>
+                <p class="text-gray-500">Check back soon for exciting travel packages.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

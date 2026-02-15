@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Book {{ package.title }} - Travis{% endblock %}
+
+{% block content %}
+<section class="py-12 px-4 md:px-8 bg-white">
+    <div class="max-w-5xl mx-auto">
+        <a href="{% url 'package_detail' package.id %}" class="btn btn-ghost mb-6">← Back to Package</a>
+
+        <div class="card bg-base-100 shadow-xl overflow-hidden">
+            {% if featured_image %}
+                <figure class="bg-gray-200">
+                    <img src="{{ featured_image.image.url }}" alt="{{ featured_image.alt_text }}" class="w-full h-72 object-cover"/>
+                </figure>
+            {% endif %}
+            <div class="card-body">
+                <h1 class="text-3xl font-bold text-success mb-2">Book {{ package.title }}</h1>
+                <p class="text-gray-600 mb-6">Complete your booking details below. A team member will confirm availability.</p>
+
+                <form class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 bg-gray-50/70 p-6 rounded-2xl border" id="booking-form" method="POST">
+                    {% csrf_token %}
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Full Name</span>
+                        </label>
+                        <input
+                            type="text"
+                            name="full_name"
+                            class="input input-bordered w-full"
+                            placeholder="Full name"
+                            value="{{ request.user.get_full_name|default:request.user.username }}"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Email</span>
+                        </label>
+                        <input
+                            type="email"
+                            name="email"
+                            class="input input-bordered w-full"
+                            placeholder="Email"
+                            value="{{ request.user.email }}"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Phone</span>
+                        </label>
+                        <input
+                            type="tel"
+                            name="phone"
+                            class="input input-bordered w-full"
+                            placeholder="Phone"
+                            value="{{ profile.phone_number }}"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text">Travelers</span>
+                        </label>
+                        <div class="flex items-center gap-3">
+                            <button type="button" class="btn btn-outline" id="traveler-decrease">-</button>
+                            <input
+                                type="number"
+                                id="traveler-count"
+                                name="num_travelers"
+                                class="input input-bordered w-24 text-center"
+                                min="1"
+                                value="1"
+                                required
+                            />
+                            <button type="button" class="btn btn-outline" id="traveler-increase">+</button>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="label">
+                            <span class="label-text">Hotel Rating</span>
+                        </label>
+                        <div class="space-y-2">
+                            {% for option in price_options %}
+                                <label class="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:border-success">
+                                    <input
+                                        type="radio"
+                                        name="hotel_rating"
+                                        value="{{ option.id }}"
+                                        data-price="{{ option.discount_price|default:option.price }}"
+                                        class="radio radio-success"
+                                        {% if forloop.first %}checked{% endif %}
+                                    />
+                                    <span class="font-medium">{{ option.get_hotel_rating_display }}</span>
+                                    <span class="text-sm text-gray-500">L.E.{{ option.discount_price|default:option.price }} / person</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="label">
+                            <span class="label-text">Notes or Requests</span>
+                        </label>
+                        <textarea class="textarea textarea-bordered w-full" name="notes" placeholder="Notes or requests" rows="4"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <div class="bg-gradient-to-r from-success/10 to-success/5 border-2 border-success rounded-xl p-6 mt-4">
+                            <p class="text-sm text-gray-600 uppercase tracking-wide font-semibold mb-2">Total Cost</p>
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-2xl lg:text-3xl font-bold text-success">L.E. <span id="total-price">0.00</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success md:col-span-2">Request Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const travelerInput = document.getElementById("traveler-count");
+    const decreaseBtn = document.getElementById("traveler-decrease");
+    const increaseBtn = document.getElementById("traveler-increase");
+    const totalEl = document.getElementById("total-price");
+
+    const getSelectedPrice = () => {
+        const selected = document.querySelector("input[name='hotel_rating']:checked");
+        return selected ? Number(selected.dataset.price || 0) : 0;
+    };
+
+    const updateTotal = () => {
+        const travelers = Number(travelerInput.value || 1);
+        const pricePerPerson = getSelectedPrice();
+        const total = travelers * pricePerPerson;
+        totalEl.textContent = total.toFixed(2);
+    };
+
+    decreaseBtn.addEventListener("click", () => {
+        const current = Number(travelerInput.value || 1);
+        travelerInput.value = Math.max(1, current - 1);
+        updateTotal();
+    });
+
+    increaseBtn.addEventListener("click", () => {
+        const current = Number(travelerInput.value || 1);
+        travelerInput.value = current + 1;
+        updateTotal();
+    });
+
+    travelerInput.addEventListener("input", updateTotal);
+    document.querySelectorAll("input[name='hotel_rating']").forEach((input) => {
+        input.addEventListener("change", updateTotal);
+    });
+
+    updateTotal();
+</script>
+{% endblock %}
